@@ -1,65 +1,87 @@
-import Image from "next/image";
+"use client";
+import { useScrollProgress } from "@/hooks/useScrollProgress";
+import { useDayNight } from "@/hooks/useDayNight";
+import CityScene from "@/components/Scene/CityScene";
+import DayNightToggle from "@/components/UI/DayNightToggle";
+import MusicPlayer from "@/components/UI/MusicPlayer";
+import ScrollHint from "@/components/UI/ScrollHint";
+import { SCENE_WIDTH } from "@/data/timeline";
+
+// The page height determines scroll range.
+// 1px of scroll = 1px of scene movement for a natural feel.
+const PAGE_HEIGHT = SCENE_WIDTH;
 
 export default function Home() {
+  const { progress, scrollY } = useScrollProgress();
+  const { isDark, toggle } = useDayNight();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main>
+      {/* Scroll container — sets the total scroll height */}
+      <div style={{ height: PAGE_HEIGHT }}>
+        {/* Sticky scene viewport — fills the screen, scrolls the world inside */}
+        <div
+          style={{
+            position: "sticky",
+            top: 0,
+            height: "100vh",
+            overflow: "hidden",
+          }}
+        >
+          {/* Main pixel city scene */}
+          <CityScene scrollProgress={progress} isDark={isDark} />
+
+          {/* ── HUD: top-left controls ── */}
+          <div
+            className="absolute z-50 flex flex-col gap-2"
+            style={{ top: 12, left: 12 }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <DayNightToggle isDark={isDark} onToggle={toggle} />
+            <MusicPlayer />
+          </div>
+
+          {/* ── HUD: top-right info ── */}
+          <div
+            className="absolute z-50"
+            style={{
+              top: 12,
+              right: 12,
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: 7,
+              color: isDark ? "#80a8c8" : "#3a5a3a",
+              textShadow: isDark ? "1px 1px 0 #000" : "1px 1px 0 rgba(255,255,255,0.5)",
+              textAlign: "right",
+              lineHeight: 2,
+              pointerEvents: "none",
+            }}
           >
-            Documentation
-          </a>
+            <div>NR NIRANJAN</div>
+            <div style={{ opacity: 0.7 }}>AI ENGINEER</div>
+          </div>
+
+          {/* ── HUD: bottom-right subtitle ── */}
+          <div
+            className="absolute z-50"
+            style={{
+              bottom: 12,
+              right: 14,
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: 10,
+              color: isDark ? "#4a6a8a" : "#8a7850",
+              textShadow: isDark ? "1px 1px 0 #000" : "1px 1px 0 rgba(255,255,255,0.5)",
+              textAlign: "right",
+              lineHeight: 2,
+              pointerEvents: "none",
+              maxWidth: 320,
+            }}
+          >
+            a pokemon credits themed journey through my portfolio..
+          </div>
+
+          {/* Scroll hint */}
+          <ScrollHint progress={progress} isDark={isDark} />
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
